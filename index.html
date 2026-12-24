@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ur-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Neeli Jheel Racing</title>
+<meta name="claude:search" content="A realistic 3D car racing game on a wet mountain road around a lake. The player drives a sports car seen from behind, past a clock-tower gate, a village, forests and a covered gallery, and races five rivals over two laps. It has a minimap, speedometer, steering pad, gas, brake and handbrake, and works with touch or keyboard. Also called a 3D driving game, car race or racing simulator.">
+<meta name="description" content="Pahaari jheel ke gird 3D car race. 2 lap, 5 rivals. Phone ya computer par seedha browser mein khelo.">
+<meta property="og:title" content="Neeli Jheel Racing">
+<meta property="og:description" content="Pahaari jheel ke gird 3D car race. 2 lap, 5 rivals. Seedha browser mein khelo.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pandahulk8-commits.github.io/mini-cool-games/">
+<meta property="og:image" content="https://pandahulk8-commits.github.io/mini-cool-games/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#10181b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2392b6c2'/%3E%3Cpath d='M0 40 20 14l11 13 9-9 24 22v24H0z' fill='%23385a62'/%3E%3Cpath d='m20 14-8 10 5-1 3 4 4-4 4 1zM40 18l-6 6 4 0 3 3 3-3 5 2z' fill='%23fff'/%3E%3Cpath d='M0 42h64v8a14 14 0 0 1-14 14H14A14 14 0 0 1 0 50z' fill='%232aa3a1'/%3E%3Cpath d='M27 42h10l13 22H14z' fill='%2320282c'/%3E%3Cpath d='M31 46h2l1 5h-4zM30 55h4l1 7h-6z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#f6f4ee;--soft:rgba(246,244,238,.78);--glass:rgba(14,20,23,.52);--edge:rgba(255,255,255,.26);--hot:#ff5b35;--lake:#2aa3a1;
+  --l:max(14px,env(safe-area-inset-left));--r:max(14px,env(safe-area-inset-right));--t:max(10px,env(safe-area-inset-top));--b:max(12px,env(safe-area-inset-bottom))}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#10181b;color:var(--ink);font:500 16px/1.4 "Saira Semi Condensed","Arial Narrow",system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:none}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+h1,h2{margin:0;font-weight:700;line-height:1.02}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="Race ka manzar"></canvas>
+
+<style>
+#loading{position:fixed;inset:0;display:grid;place-content:center;gap:16px;text-align:center;background:linear-gradient(#5d7681,#1a5558 62%,#0d3438);padding:20px;z-index:5}
+#loading h1{font-size:clamp(38px,9vw,60px)}
+#loading div{width:min(320px,70vw);height:6px;margin:auto;border-radius:3px;background:rgba(255,255,255,.25);overflow:hidden}
+#bar{display:block;height:100%;width:3%;background:var(--ink);transition:width .2s}
+#note{margin:0}
+</style>
+<section id="loading"><h1>Neeli Jheel Racing</h1><div><i id="bar"></i></div><p id="note">Pahaar aur sadak ban rahe hain</p></section>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none}
+#hud button,#zone,#dial{pointer-events:auto}
+#tl{position:absolute;left:var(--l);top:var(--t);display:flex;gap:12px;align-items:center;text-shadow:0 1px 5px rgba(0,0,0,.6)}
+#tl .pos{font-size:44px;font-weight:700;line-height:.95}#tl .pos small{font-size:22px;font-weight:600;color:var(--soft)}
+#lap{font-size:17px;font-weight:600;line-height:1.15}#clock{font-size:17px;font-variant-numeric:tabular-nums;line-height:1.15}
+.line{display:block;width:120px;height:4px;margin-top:5px;border-radius:2px;background:rgba(255,255,255,.3)}#prog{display:block;height:100%;width:0;border-radius:2px;background:var(--hot)}
+#tr{position:absolute;right:var(--r);top:var(--t);display:flex;gap:2px;padding:2px 6px;border-radius:26px;background:var(--glass)}
+#tr button{width:46px;height:44px;display:grid;place-items:center}#tr svg{width:24px;height:24px}
+#snd.off .w{display:none}#snd:not(.off) .x{display:none}
+#fps{position:absolute;right:calc(var(--r) + 8px);top:calc(var(--t) + 52px);font-size:14px;color:var(--soft);text-shadow:0 1px 4px #000}
+#map{position:absolute;left:var(--l);top:calc(var(--t) + 62px);width:clamp(92px,27vh,124px);height:clamp(92px,27vh,124px)}
+#dial{position:absolute;right:var(--r);top:calc(var(--t) + 80px);width:clamp(108px,31vh,140px);height:clamp(108px,31vh,140px);cursor:pointer}
+#zone{position:absolute;left:0;bottom:0;width:46%;height:52%;touch-action:none}
+#steer{position:absolute;left:var(--l);bottom:var(--b);width:216px;height:86px;border-radius:43px;background:var(--glass);border:1.5px solid var(--edge);display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+#steer>svg{width:26px;height:26px;stroke-width:2.6}#steer.on{border-color:#fff}
+#wheel{position:absolute;left:calc(50% - 31px);top:10px;width:62px;height:62px;border-radius:50%;background:rgba(246,244,238,.14);display:grid;place-items:center;will-change:transform}#wheel svg{width:46px;height:46px}
+.ped{position:absolute;bottom:var(--b);border-radius:18px;background:var(--glass);border:1.5px solid var(--edge);display:grid;place-items:center;align-content:center;gap:6px;font-size:14px;font-weight:600}
+.ped svg{width:34px}.ped.on{background:rgba(246,244,238,.32);border-color:#fff}
+#gas{right:var(--r);width:84px;height:132px}#gas.on{background:rgba(255,91,53,.6)}
+#brk{right:calc(var(--r) + 96px);width:88px;height:98px}
+#hb{right:calc(var(--r) + 196px);width:64px;height:64px;border-radius:50%;font-size:13px}#hb svg{width:30px}
+#gears{position:absolute;right:calc(var(--r) + 96px);bottom:calc(var(--b) + 110px);display:flex;gap:8px}#gears button{width:54px;height:46px;border-radius:14px;background:var(--glass);border:1.5px solid var(--edge);font-size:26px;line-height:1}
+#msg{position:absolute;left:0;right:0;top:21%;text-align:center;font-size:clamp(38px,11vh,66px);font-weight:700;line-height:1;text-shadow:0 2px 14px rgba(0,0,0,.65)}
+@media(orientation:portrait){#dial{top:auto;right:auto;left:var(--l);bottom:calc(var(--b) + 100px);width:118px;height:118px;pointer-events:none!important}#hb{right:calc(var(--r) + 10px);bottom:calc(var(--b) + 146px)}#steer{width:172px}#brk{width:74px}#gears{right:calc(var(--r) + 150px)}#zone{width:50%}#tr button{width:44px}.line{width:90px}}
+</style>
+<div id="hud" hidden>
+  <div id="zone"><div id="steer"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg><div id="wheel"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M3.2 10.5 10 11.4M20.8 10.5 14 11.4M12 14v7"/></svg></div></div></div>
+  <div id="tl"><div class="pos"><span id="pos">6</span><small>/6</small></div><div><div id="lap">Lap 1/2</div><div id="clock">0:00.0</div><i class="line"><i id="prog"></i></i></div></div>
+  <div id="tr">
+    <button id="cam" aria-label="Camera badlo"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="10" rx="2"/><path d="m16 11 5-3v8l-5-3"/></svg></button>
+    <button id="snd" aria-label="Awaaz band karo"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="x" d="m17 9 5 6m0-6-5 6"/></svg></button>
+    <button id="fs" aria-label="Poori screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button id="pse" aria-label="Rok do"><svg viewBox="0 0 24 24" stroke-width="3"><path d="M8 5v14M16 5v14"/></svg></button>
+  </div>
+  <span id="fps"></span>
+  <canvas id="map" aria-hidden="true"></canvas><canvas id="dial" aria-label="Speed aur gear. Dabao to gear khud badlo."></canvas>
+  <div id="gears" hidden><button id="gd" aria-label="Gear neeche">−</button><button id="gu" aria-label="Gear upar">+</button></div>
+  <button id="hb" class="ped" aria-label="Handbrake"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><path d="M12 8.6v4M12 15.4v.1M4.6 6a10 10 0 0 0 0 12M19.4 6a10 10 0 0 1 0 12"/></svg></button>
+  <button id="brk" class="ped"><svg viewBox="0 0 34 24"><rect x="2" y="3" width="30" height="18" rx="4"/><path d="M8 8.5h18M8 12h18M8 15.500h18"/></svg>Brake</button>
+  <button id="gas" class="ped"><svg viewBox="0 0 24 40"><rect x="3" y="2" width="18" height="36" rx="5"/><path d="M8.500 9v22M12 9v22M15.500 9v22"/></svg>Gas</button>
+  <div id="msg" aria-live="polite"></div>
+</div>
+
+<style>
+.card{position:fixed;left:var(--l);top:50%;translate:0 -50%;width:min(360px,calc(100% - 28px));max-height:calc(100% - 16px);overflow:auto;padding:18px 20px;border-radius:20px;background:rgba(14,22,25,.80);touch-action:pan-y}
+.card h1,.card h2{font-size:clamp(32px,9.5vh,46px)}
+.card p{margin:6px 0 0;color:var(--soft)}
+.big{display:block;width:100%;min-height:52px;margin-top:14px;border-radius:14px;background:var(--hot);color:#1d0b05;font-size:21px;font-weight:700}
+.big:active{filter:brightness(1.12)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-top:10px}.two button{min-height:46px;border-radius:12px;background:rgba(255,255,255,.14);font-weight:600}
+#paints{display:flex;gap:9px;margin-top:12px}#paints button{flex:1;height:44px;border-radius:12px;background:var(--c);border:2px solid rgba(255,255,255,.35)}#paints [aria-pressed=true]{border:3px solid #fff;box-shadow:0 0 0 2px var(--hot)}
+#levels{display:grid;grid-template-columns:repeat(3,1fr);margin-top:10px;border-radius:12px;background:rgba(255,255,255,.12);overflow:hidden}#levels button{height:44px;font-weight:600}#levels [aria-pressed=true]{background:var(--ink);color:#14201f}
+table{width:100%;margin-top:10px;border-collapse:collapse;font-size:17px;font-variant-numeric:tabular-nums}td{padding:3px 8px}td:first-child{width:2em}td:last-child{text-align:right}.me td{background:var(--hot);color:#1d0b05;font-weight:700}.me td:first-child{border-radius:8px 0 0 8px}.me td:last-child{border-radius:0 8px 8px 0}
+#rec{color:#ffb199;font-weight:700}
+.sm{font-size:15px}@media(pointer:coarse){.kb{display:none}}
+@media(orientation:landscape){.turn{display:none}}
+@media(orientation:portrait){.card{left:14px;right:14px;width:auto;top:auto;bottom:calc(var(--b) + 6px);translate:none;max-height:62%}}
+@media(max-height:400px){.card{padding:10px 18px}.card h1,.card h2{font-size:30px}.card p{margin-top:3px}.big{margin-top:8px;min-height:46px}#paints{margin-top:9px}#paints button,#levels button{height:40px}table{margin-top:6px;font-size:16px;line-height:1.3}td{padding:1px 8px}.two{margin-top:8px}.two button{min-height:42px}}
+</style>
+<section class="card" id="menu" hidden>
+  <h1>Neeli Jheel Racing</h1>
+  <p>2 lap, 5 rivals. Tum sab se peeche se shuru karte ho.</p>
+  <div id="paints" role="group" aria-label="Gaari ka rang"></div>
+  <div id="levels" role="group" aria-label="Kitni mushkil"></div>
+  <button class="big" id="go">Race shuru karo</button>
+  <p class="sm turn">Phone ko sideways karo, zyada maza aayega.</p>
+  <p class="sm kb">Keyboard: arrow keys, Space handbrake, C camera, P pause</p>
+</section>
+<section class="card" id="stop" hidden><h2>Race ruki hai</h2><button class="big" id="cont">Jaari rakho</button><div class="two"><button id="redo">Dobara shuru</button><button id="home">Menu</button></div></section>
+<section class="card" id="end" hidden><h2 id="head"></h2><p><span id="bestT"></span> <span id="rec" hidden>Naya record!</span></p><table><tbody id="table"></tbody></table><button class="big" id="again">Dobara race</button><div class="two"><button id="home2">Gaari badlo</button><claude-share></claude-share></div></section>
+
+<script src="gl.js"></script>
+<script src="art.js"></script>
+<script src="world.js"></script>
+<script src="car.js"></script>
+<script src="render.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
